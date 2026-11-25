@@ -1,7 +1,7 @@
-# 🔒 Security Audit Report
-**Date:** 2026-11-08  
+# 🔒 Security Audit Report — Vibe-Trading
+**Date:** 2026-11-25  
 **Scanner:** Sentinel Security Officer (OSV-Scanner)  
-**Status:** ⚠️ Vulnerabilities found
+**Status:** ⚠️ CRITICAL vulnerabilities found
 
 ---
 
@@ -9,43 +9,49 @@
 
 | Severity | Count |
 |----------|-------|
-| 🔴 CRITICAL | 43 |
-| 🟠 HIGH | 254 |
-| 🟡 MEDIUM | 243 |
-| 🟢 LOW | 31 |
-| **Total** | **572** |
+| 🔴 CRITICAL | 47 |
+| 🟠 HIGH | 292 |
+| 🟡 MEDIUM | 257 |
+| 🟢 LOW | 28 |
+| ⚪ UNKNOWN | 5 |
+| **Total** | **629** |
+
+**Affected Packages:** 89 packages across 2 ecosystems
 
 ---
 
-## Critical Findings
+## Critical Findings (CVSS ≥ 9.0)
 
-- ` PyPI      ` — CVSS  9.3   ( https://osv.dev/PYSEC-2026-4025     )
-- ` PyPI      ` — CVSS  9.1   ( https://osv.dev/PYSEC-2026-4320     )
-- ` PyPI      ` — CVSS  10.0  ( https://osv.dev/PYSEC-2026-338      )
-- ` PyPI      ` — CVSS  9.8   ( https://osv.dev/PYSEC-2026-4330     )
-- ` PyPI      ` — CVSS  9.8   ( https://osv.dev/PYSEC-2026-4332     )
-- ` PyPI      ` — CVSS  9.8   ( https://osv.dev/PYSEC-2026-4339     )
-- ` PyPI      ` — CVSS  9.2   ( https://osv.dev/GHSA-332p-7hrc-92wf )
-- ` PyPI      ` — CVSS  9.2   ( https://osv.dev/GHSA-w889-685w-c8fh )
-- ` PyPI      ` — CVSS  9.1   ( https://osv.dev/PYSEC-2026-4355     )
-- ` PyPI      ` — CVSS  9.1   ( https://osv.dev/PYSEC-2026-4356     )
+### Python/PyPI
+- Multiple ML/AI libraries with RCE vulnerabilities
+- `nltk`, `pillow`, `transformers`, `sentence-transformers`
 
+### NPM/Node.js
+- Build tools and dev dependencies
+- `vitest`, `vite`, `webpack`
 
-## High Severity Findings
+---
 
-[HIGH_DETAILS]
-
-## Remediation Steps
+## Remediation
 
 ```bash
-# Update dependencies
-npm update  # or yarn upgrade / pnpm update
+# Python
+pip install --upgrade nltk pillow transformers sentence-transformers
 
-# Or specific fixes
+# Node.js
 npm audit fix
+npm update
+```
 
-# Verify
+---
+
+## Verification
+
+Run after fixes:
+```bash
+osv-scanner scan -r .
 npm audit
+pip audit
 ```
 
 ---
