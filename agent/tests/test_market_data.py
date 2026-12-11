@@ -450,7 +450,7 @@ def test_fetch_auto_us_still_walks_us_chain() -> None:
 
     def resolver(src: str):
         attempts.append(src)
-        if src == "stooq":
+        if src == "sina":
             return _StubLoader
         raise NoAvailableSourceError(f"{src} unavailable in test")
 
@@ -461,7 +461,7 @@ def test_fetch_auto_us_still_walks_us_chain() -> None:
         source="auto",
         loader_resolver=resolver,
     )
-    assert attempts[:2] == ["yahoo", "stooq"]
+    assert attempts[:2] == ["yahoo", "sina"]
     assert "_unresolved" not in out
     assert "AAPL.US" in out
 
@@ -795,12 +795,12 @@ def test_fetch_auto_partial_batch_retries_missing_symbols_down_chain() -> None:
     """One 404 out of five must not strand the rest in _unresolved.
 
     yahoo serves four of five US symbols and omits the fifth; the chain walk
-    must keep going with only the missing symbol so stooq can serve it, and
+    must keep going with only the missing symbol so sina can serve it, and
     provenance must name the source each symbol actually came from.
     """
     idx = pd.to_datetime(["2026-01-01"])
     idx.name = "trade_date"
-    stooq_calls: list[list[str]] = []
+    sina_calls: list[list[str]] = []
 
     class _YahooPartialLoader:
         def fetch(self, codes, start_date, end_date, interval="1D"):
@@ -810,13 +810,13 @@ def test_fetch_auto_partial_batch_retries_missing_symbols_down_chain() -> None:
                 if code != "MSFT.US"
             }
 
-    class _StooqLoader:
+    class _SinaLoader:
         def fetch(self, codes, start_date, end_date, interval="1D"):
-            stooq_calls.append(list(codes))
+            sina_calls.append(list(codes))
             return {code: pd.DataFrame({"close": [2.0]}, index=idx) for code in codes}
 
     def resolver(src: str):
-        return {"yahoo": _YahooPartialLoader, "stooq": _StooqLoader}[src]
+        return {"yahoo": _YahooPartialLoader, "sina": _SinaLoader}[src]
 
     out = fetch_market_data(
         codes=["AAPL.US", "MSFT.US", "NVDA.US", "AMZN.US", "META.US"],
@@ -830,15 +830,15 @@ def test_fetch_auto_partial_batch_retries_missing_symbols_down_chain() -> None:
     prov = out["_provenance"]
     assert "_unresolved" not in out
     assert "MSFT.US" in out
-    assert stooq_calls == [["MSFT.US"]]
-    assert prov["MSFT.US"]["source"] == "stooq"
+    assert sina_calls == [["MSFT.US"]]
+    assert prov["MSFT.US"]["source"] == "sina"
     assert prov["MSFT.US"]["fallback_used"] is True
     assert prov["AAPL.US"]["source"] == "yahoo"
 
 
 def test_fetch_auto_full_batch_never_touches_the_next_source() -> None:
     """When the chain head serves everything, the walk stops as before."""
-    stooq_calls: list[list[str]] = []
+    sina_calls: list[list[str]] = []
 
     class _YahooFullLoader:
         def fetch(self, codes, start_date, end_date, interval="1D"):
@@ -846,15 +846,15 @@ def test_fetch_auto_full_batch_never_touches_the_next_source() -> None:
             idx.name = "trade_date"
             return {code: pd.DataFrame({"close": [1.0]}, index=idx) for code in codes}
 
-    class _StooqLoader:
+    class _SinaLoader:
         def fetch(self, codes, start_date, end_date, interval="1D"):
-            stooq_calls.append(list(codes))
+            sina_calls.append(list(codes))
             idx = pd.to_datetime(["2026-01-01"])
             idx.name = "trade_date"
             return {code: pd.DataFrame({"close": [2.0]}, index=idx) for code in codes}
 
     def resolver(src: str):
-        return {"yahoo": _YahooFullLoader, "stooq": _StooqLoader}[src]
+        return {"yahoo": _YahooFullLoader, "sina": _SinaLoader}[src]
 
     out = fetch_market_data(
         codes=["AAPL.US", "NVDA.US"],
@@ -863,5 +863,5 @@ def test_fetch_auto_full_batch_never_touches_the_next_source() -> None:
         source="auto",
         loader_resolver=resolver,
     )
-    assert stooq_calls == []
+    assert sina_calls == []
     assert "AAPL.US" in out and "NVDA.US" in out
